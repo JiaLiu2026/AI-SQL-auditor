@@ -1,18 +1,3 @@
-"""
-agent1_static_taint_tracer.py
-─────────────────────────────
-Stage 1: Static Taint Tracer Agent
-
-Simulates AuditZoo's CPG-based inter-procedural taint analysis.
-In the real system this would run Joern queries against the code property graph.
-Here we parse the target Python source using the `ast` module, identify:
-  - SOURCE nodes: HTTP request parameter accesses
-  - SINK nodes:   SQL execution calls
-  - TAINT PATHS:  inter-procedural data flow connecting them
-
-Produces a list of Candidate findings passed to downstream agents.
-"""
-
 import ast
 import os
 import textwrap
@@ -222,9 +207,10 @@ class StaticTaintTracerAgent:
                 )
 
         # Inter-procedural: detect calls to helper functions with tainted args
-        candidates.extend(
-            self._detect_indirect_calls(func_node, tainted_vars, lines, filepath, func_name)
-        )
+        direct_sink_lines = {c.taint_path.sink_line for c in candidates}
+        for ic in self._detect_indirect_calls(func_node, tainted_vars, lines, filepath, func_name):
+            if ic.taint_path.sink_line not in direct_sink_lines:
+                candidates.append(ic)
 
         return candidates
 
@@ -299,6 +285,9 @@ class StaticTaintTracerAgent:
             if isinstance(node, ast.Assign):
                 if isinstance(node.value, ast.Call) and tainted_vars:
                     call_str = ast.unparse(node.value)
+                    # Skip HTTP source calls - already caught as direct sources
+                    if any(src in call_str for src in HTTP_SOURCES):
+                        continue
                     # Check if any tainted var is an argument to this helper
                     for var in tainted_vars:
                         if var in call_str and not any(s in call_str for s in SQL_SINKS | ORM_SINKS):
@@ -361,3 +350,7 @@ class StaticTaintTracerAgent:
                             f"via helper '{helper_name}'"
                         )
         return candidates
+
+
+
+
