@@ -1,0 +1,348 @@
+{
+  "meta": {
+    "project": "AI-Powered SQL Injection Auditor",
+    "authors": [
+      "Jia Luise Liu",
+      "Colin Calvetti"
+    ],
+    "course": "COMS 4995 AI for Security, Columbia University",
+    "target": "target_app.py",
+    "scenarios": 8,
+    "note": "All numbers computed from target_app.py \u2014 an 8-function synthetic pilot corpus. Not an independent benchmark."
+  },
+  "methods": {
+    "static_only": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "tp": 4,
+      "tn": 4,
+      "fp": 0,
+      "fn": 0,
+      "per_scenario": {
+        "get_user_by_id_concat": {
+          "scenario_id": "TP-01",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "search_products_fstring": {
+          "scenario_id": "TP-02",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "get_order_percent_format": {
+          "scenario_id": "TP-03",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "get_profile_raw_orm": {
+          "scenario_id": "TP-04",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "get_user_safe_positional": {
+          "scenario_id": "TN-01",
+          "ground_truth": "SAFE",
+          "predicted": "SAFE",
+          "result": "TN"
+        },
+        "search_products_safe_named": {
+          "scenario_id": "TN-02",
+          "ground_truth": "SAFE",
+          "predicted": "SAFE",
+          "result": "TN"
+        },
+        "get_orders_safe_orm_filter": {
+          "scenario_id": "TN-03",
+          "ground_truth": "SAFE",
+          "predicted": "SAFE",
+          "result": "TN"
+        },
+        "get_reports_safe_psycopg2": {
+          "scenario_id": "TN-04",
+          "ground_truth": "SAFE",
+          "predicted": "SAFE",
+          "result": "TN"
+        }
+      }
+    },
+    "llm_only": {
+      "precision": 0.6,
+      "recall": 0.75,
+      "f1": 0.667,
+      "accuracy": 0.625,
+      "tp": 3,
+      "tn": 2,
+      "fp": 2,
+      "fn": 1,
+      "per_scenario": {
+        "get_user_by_id_concat": {
+          "scenario_id": "TP-01",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "search_products_fstring": {
+          "scenario_id": "TP-02",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "get_order_percent_format": {
+          "scenario_id": "TP-03",
+          "ground_truth": "VULN",
+          "predicted": "SAFE",
+          "result": "FN"
+        },
+        "get_profile_raw_orm": {
+          "scenario_id": "TP-04",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "get_user_safe_positional": {
+          "scenario_id": "TN-01",
+          "ground_truth": "SAFE",
+          "predicted": "VULN",
+          "result": "FP"
+        },
+        "search_products_safe_named": {
+          "scenario_id": "TN-02",
+          "ground_truth": "SAFE",
+          "predicted": "SAFE",
+          "result": "TN"
+        },
+        "get_orders_safe_orm_filter": {
+          "scenario_id": "TN-03",
+          "ground_truth": "SAFE",
+          "predicted": "SAFE",
+          "result": "TN"
+        },
+        "get_reports_safe_psycopg2": {
+          "scenario_id": "TN-04",
+          "ground_truth": "SAFE",
+          "predicted": "VULN",
+          "result": "FP"
+        }
+      },
+      "note": "Simulated baseline per Steenhoek et al. [2024] failure modes"
+    },
+    "hybrid": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "tp": 4,
+      "tn": 4,
+      "fp": 0,
+      "fn": 0,
+      "per_scenario": {
+        "get_user_by_id_concat": {
+          "scenario_id": "TP-01",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "search_products_fstring": {
+          "scenario_id": "TP-02",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "get_order_percent_format": {
+          "scenario_id": "TP-03",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "get_profile_raw_orm": {
+          "scenario_id": "TP-04",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "get_user_safe_positional": {
+          "scenario_id": "TN-01",
+          "ground_truth": "SAFE",
+          "predicted": "SAFE",
+          "result": "TN"
+        },
+        "search_products_safe_named": {
+          "scenario_id": "TN-02",
+          "ground_truth": "SAFE",
+          "predicted": "SAFE",
+          "result": "TN"
+        },
+        "get_orders_safe_orm_filter": {
+          "scenario_id": "TN-03",
+          "ground_truth": "SAFE",
+          "predicted": "SAFE",
+          "result": "TN"
+        },
+        "get_reports_safe_psycopg2": {
+          "scenario_id": "TN-04",
+          "ground_truth": "SAFE",
+          "predicted": "SAFE",
+          "result": "TN"
+        }
+      }
+    }
+  },
+  "delta_hybrid_vs_llm": {
+    "precision": 0.4,
+    "recall": 0.25,
+    "f1": 0.333,
+    "accuracy": 0.375
+  },
+  "hybrid_findings": [
+    {
+      "candidate_id": "CAND-001",
+      "function": "get_user_by_id_concat",
+      "pattern_type": "indirect",
+      "source_var": "?",
+      "source_line": 43,
+      "sink_line": 43,
+      "sanitization": {
+        "found": false,
+        "type": null,
+        "sufficient": false,
+        "explanation": "No sanitization detected between source ('?' at line 43) and sink at line 43. User input flows directly into SQL execution."
+      },
+      "llm_verdict": "TRUE_POSITIVE",
+      "severity": "HIGH",
+      "reasoning": "'?' (line 43) passes through [], reaching sink at line 43. Inter-procedural taint confirmed. TRUE_POSITIVE.",
+      "exploitability": "Taint crosses function boundary; equally exploitable as direct injection.",
+      "poc": {
+        "payload": "' OR '1'='1",
+        "http_parameter": "?",
+        "expected_effect": "Basic: Tautology via inter-procedural path \u2014 bypasses WHERE through helper function.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = '' OR '1'='1'\n\n  Advanced: Data injection \u2014 inserts attacker-controlled rows via the helper.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = ''; INSERT INTO logs VALUES ('pwned', 'attacker'); --'",
+        "exploitable": true
+      }
+    },
+    {
+      "candidate_id": "CAND-002",
+      "function": "search_products_fstring",
+      "pattern_type": "fstring",
+      "source_var": "name",
+      "source_line": 53,
+      "sink_line": 56,
+      "sanitization": {
+        "found": false,
+        "type": null,
+        "sufficient": false,
+        "explanation": "No sanitization detected between source ('name' at line 53) and sink at line 56. User input flows directly into SQL execution."
+      },
+      "llm_verdict": "TRUE_POSITIVE",
+      "severity": "CRITICAL",
+      "reasoning": "'name' embedded in f-string at line 56. F-strings provide no SQL escaping. TRUE_POSITIVE.",
+      "exploitability": "Payload `' OR '1'='1` returns all rows. `'; DROP TABLE products;--` drops table.",
+      "poc": {
+        "payload": "' OR '1'='1",
+        "http_parameter": "name",
+        "expected_effect": "Basic: Tautology injection \u2014 WHERE clause always evaluates to TRUE, returning all rows.\n  Injected SQL \u2192 SELECT * FROM products WHERE name = '' OR '1'='1'\n\n  Advanced: Destructive injection \u2014 drops the products table entirely.\n  Injected SQL \u2192 SELECT * FROM products WHERE name = ''; DROP TABLE products; --'",
+        "exploitable": true
+      }
+    },
+    {
+      "candidate_id": "CAND-003",
+      "function": "search_products_fstring",
+      "pattern_type": "indirect",
+      "source_var": "name",
+      "source_line": 53,
+      "sink_line": 56,
+      "sanitization": {
+        "found": false,
+        "type": null,
+        "sufficient": false,
+        "explanation": "No sanitization detected between source ('name' at line 53) and sink at line 56. User input flows directly into SQL execution."
+      },
+      "llm_verdict": "TRUE_POSITIVE",
+      "severity": "HIGH",
+      "reasoning": "'name' (line 53) passes through ['request.args.get'], reaching sink at line 56. Inter-procedural taint confirmed. TRUE_POSITIVE.",
+      "exploitability": "Taint crosses function boundary; equally exploitable as direct injection.",
+      "poc": {
+        "payload": "' OR '1'='1",
+        "http_parameter": "name",
+        "expected_effect": "Basic: Tautology via inter-procedural path \u2014 bypasses WHERE through helper function.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = '' OR '1'='1'\n\n  Advanced: Data injection \u2014 inserts attacker-controlled rows via the helper.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = ''; INSERT INTO logs VALUES ('pwned', 'attacker'); --'",
+        "exploitable": true
+      }
+    },
+    {
+      "candidate_id": "CAND-004",
+      "function": "get_order_percent_format",
+      "pattern_type": "percent_format",
+      "source_var": "order_id",
+      "source_line": 67,
+      "sink_line": 70,
+      "sanitization": {
+        "found": false,
+        "type": null,
+        "sufficient": false,
+        "explanation": "No sanitization detected between source ('order_id' at line 67) and sink at line 70. User input flows directly into SQL execution."
+      },
+      "llm_verdict": "TRUE_POSITIVE",
+      "severity": "HIGH",
+      "reasoning": "'order_id' interpolated via % operator at line 70. NOT equivalent to parameterized queries. TRUE_POSITIVE.",
+      "exploitability": "Payload `1 UNION SELECT username, password FROM users--` exfiltrates credentials.",
+      "poc": {
+        "payload": "1 UNION SELECT username, password FROM users --",
+        "http_parameter": "order_id",
+        "expected_effect": "Basic: UNION-based data exfiltration \u2014 leaks usernames and password hashes.\n  Injected SQL \u2192 SELECT * FROM orders WHERE id = 1 UNION SELECT username, password FROM users --\n\n  Advanced: Auth bypass \u2014 forces WHERE to always be TRUE.\n  Injected SQL \u2192 SELECT * FROM orders WHERE id = 1 OR 1=1 --",
+        "exploitable": true
+      }
+    },
+    {
+      "candidate_id": "CAND-005",
+      "function": "get_order_percent_format",
+      "pattern_type": "indirect",
+      "source_var": "order_id",
+      "source_line": 67,
+      "sink_line": 70,
+      "sanitization": {
+        "found": false,
+        "type": null,
+        "sufficient": false,
+        "explanation": "No sanitization detected between source ('order_id' at line 67) and sink at line 70. User input flows directly into SQL execution."
+      },
+      "llm_verdict": "TRUE_POSITIVE",
+      "severity": "HIGH",
+      "reasoning": "'order_id' (line 67) passes through ['request.form.get'], reaching sink at line 70. Inter-procedural taint confirmed. TRUE_POSITIVE.",
+      "exploitability": "Taint crosses function boundary; equally exploitable as direct injection.",
+      "poc": {
+        "payload": "' OR '1'='1",
+        "http_parameter": "order_id",
+        "expected_effect": "Basic: Tautology via inter-procedural path \u2014 bypasses WHERE through helper function.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = '' OR '1'='1'\n\n  Advanced: Data injection \u2014 inserts attacker-controlled rows via the helper.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = ''; INSERT INTO logs VALUES ('pwned', 'attacker'); --'",
+        "exploitable": true
+      }
+    },
+    {
+      "candidate_id": "CAND-006",
+      "function": "get_profile_raw_orm",
+      "pattern_type": "indirect",
+      "source_var": "?",
+      "source_line": 85,
+      "sink_line": 85,
+      "sanitization": {
+        "found": false,
+        "type": null,
+        "sufficient": false,
+        "explanation": "No sanitization detected between source ('?' at line 85) and sink at line 85. User input flows directly into SQL execution."
+      },
+      "llm_verdict": "TRUE_POSITIVE",
+      "severity": "HIGH",
+      "reasoning": "'?' (line 85) passes through [], reaching sink at line 85. Inter-procedural taint confirmed. TRUE_POSITIVE.",
+      "exploitability": "Taint crosses function boundary; equally exploitable as direct injection.",
+      "poc": {
+        "payload": "' OR '1'='1",
+        "http_parameter": "?",
+        "expected_effect": "Basic: Tautology via inter-procedural path \u2014 bypasses WHERE through helper function.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = '' OR '1'='1'\n\n  Advanced: Data injection \u2014 inserts attacker-controlled rows via the helper.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = ''; INSERT INTO logs VALUES ('pwned', 'attacker'); --'",
+        "exploitable": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# Core pipeline — no external dependencies required
+# Python standard library only: ast, json, os, sys, re, argparse, dataclasses
+
+# Optional: enable live LLM judging in Agent 3
+# Install with: pip install anthropic
+anthropic>=0.25.0
+
+# Optional: install for development / testing only
+# pytest>=7.0
