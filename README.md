@@ -1,12 +1,12 @@
-# AI-Powered SQL Injection Auditor for Python Web Applications
+# AI SQL Auditor: AI-Powered SQL Injection Auditor for Python Web Applications
 
-**Jia Luise Liu '26 · Colin Calvetti '26**  
-COMS 4995 AI for Security — Columbia University  
+**Jia Liu '26 · Colin Calvetti '26**  
+Computer Science Columbia University  
 Built on: [AuditZoo](https://github.com/Biscope-AI/auditzoo) (Zhang, 2025)
 
 ---
 
-## What this is
+## What
 
 A four-agent hybrid pipeline for detecting SQL injection vulnerabilities in Python web applications.
 
@@ -18,8 +18,6 @@ A four-agent hybrid pipeline for detecting SQL injection vulnerabilities in Pyth
 | Agent 4 — Exploit PoC Generator | HTTP payload + rendered injected SQL | `ExploitPoC` |
 
 ---
-
-## Honest scope statement
 
 **This is a proposal-stage, pilot implementation.**
 
