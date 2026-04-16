@@ -2,7 +2,7 @@
 
 **Jia Liu '26 · Colin Calvetti '26**  
 Computer Science Columbia University  
-Built on: [AuditZoo](https://github.com/Biscope-AI/auditzoo) (Zhang, 2025)
+Built on: [AuditZoo] https://github.com/coms4995-ai4sec/AuditZoo-spring26.git (Zhang, 2025)
 
 ---
 
