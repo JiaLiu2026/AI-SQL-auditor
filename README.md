@@ -6,8 +6,6 @@ Built on: [AuditZoo] https://github.com/coms4995-ai4sec/AuditZoo-spring26.git (Z
 
 ---
 
-## What
-
 A four-agent hybrid pipeline for detecting SQL injection vulnerabilities in Python web applications.
 
 | Agent | Role | Output |
