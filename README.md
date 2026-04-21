@@ -19,7 +19,6 @@ A four-agent hybrid pipeline for detecting SQL injection vulnerabilities in Pyth
 
 ---
 
-**This is a proposal-stage, pilot implementation.**
 
 - All agent logic is design-level Python written to demonstrate the architecture
 - The test corpus (`target_app.py`) has 8 hand-labeled functions — not an independent benchmark
