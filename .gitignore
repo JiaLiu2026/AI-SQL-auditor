@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.DS_Store
+*.egg-info/
+.ipynb_checkpoints/
+
+# AuditZoo / Joern build artifacts
+.auditzoo/
+cpg.bin
+cpg.bin.tmp
+*.log
+
+# Secrets
+.env
+.env.local
