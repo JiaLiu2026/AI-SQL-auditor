@@ -10,14 +10,25 @@ Methods compared:
   3. Hybrid       — Full 4-agent pipeline (Agents 1–4)
 
 Ground truth:
-  TP-01 ..concat        → VULN
-  TP-02 ..fstring       → VULN
-  TP-03 ..pct_format    → VULN
-  TP-04 ..raw_orm       → VULN
-  TN-01 ..positional    → SAFE
-  TN-02 ..named         → SAFE
-  TN-03 ..orm_filter    → SAFE
-  TN-04 ..psycopg2      → SAFE
+  TP-01  ..concat              → VULN
+  TP-02  ..fstring             → VULN
+  TP-03  ..pct_format          → VULN
+  TP-04  ..raw_orm             → VULN
+  TP-05  ..partial_sanitize    → VULN  (partial sanitization — insufficient)
+  TP-06  ..concat_multi        → VULN  (multi-source concat)
+  TP-07  ..str_format          → VULN  (str.format() method)
+  TP-08  ..concat_var          → VULN  (multi-step concat via intermediate var)
+  TN-01  ..positional          → SAFE
+  TN-02  ..named               → SAFE
+  TN-03  ..orm_filter          → SAFE
+  TN-04  ..psycopg2            → SAFE
+  TN-05  ..constant_sql        → SAFE  (no user input)
+  TN-06  ..sqlalchemy_named    → SAFE  (named bind params)
+  TN-07  ..psycopg2_composition→ SAFE  (sql.SQL composition with bind tuple)
+  TN-08  ..dict_bind           → SAFE  (dict-style :uid/:act named bind)
+  HARD-01 ..param_only         → VULN  (function-parameter source, beyond lexicon)
+  HARD-02 ..session_source     → VULN  (session.get not in HTTP_SOURCES)
+  HARD-03 ..int_coercion       → SAFE  (int() type guarantee not in sanitizer list)
 
 Usage:
   python test_suite.py
@@ -40,25 +51,47 @@ from agents.agent4_exploit_poc import ExploitPoCAgent
 
 # ── Ground truth ──────────────────────────────────────────────────────────────
 GROUND_TRUTH: Dict[str, str] = {
-    "get_user_by_id_concat":       "VULN",   # TP-01
-    "search_products_fstring":     "VULN",   # TP-02
-    "get_order_percent_format":    "VULN",   # TP-03
-    "get_profile_raw_orm":         "VULN",   # TP-04
-    "get_user_safe_positional":    "SAFE",   # TN-01
-    "search_products_safe_named":  "SAFE",   # TN-02
-    "get_orders_safe_orm_filter":  "SAFE",   # TN-03
-    "get_reports_safe_psycopg2":   "SAFE",   # TN-04
+    "get_user_by_id_concat":            "VULN",   # TP-01
+    "search_products_fstring":          "VULN",   # TP-02
+    "get_order_percent_format":         "VULN",   # TP-03
+    "get_profile_raw_orm":              "VULN",   # TP-04
+    "search_users_partial_sanitize":    "VULN",   # TP-05  partial sanitization
+    "lookup_account_concat_multi":      "VULN",   # TP-06  multi-source concat
+    "update_user_str_format":           "VULN",   # TP-07  str.format() method
+    "get_user_email_concat_var":        "VULN",   # TP-08  multi-step concat via var
+    "get_user_safe_positional":         "SAFE",   # TN-01
+    "search_products_safe_named":       "SAFE",   # TN-02
+    "get_orders_safe_orm_filter":       "SAFE",   # TN-03
+    "get_reports_safe_psycopg2":        "SAFE",   # TN-04
+    "get_active_user_count":            "SAFE",   # TN-05  constant SQL
+    "get_subscription_safe_sqlalchemy": "SAFE",   # TN-06  SQLAlchemy named bind
+    "search_safe_psycopg2_composition": "SAFE",   # TN-07  sql.SQL composition
+    "audit_log_safe_dict_bind":         "SAFE",   # TN-08  dict-style :uid/:act bind
+    "process_user_query":               "VULN",   # HARD-01 fn-param source
+    "search_via_session":               "VULN",   # HARD-02 session source
+    "search_with_int_coercion":         "SAFE",   # HARD-03 int() type guarantee
 }
 
 SCENARIO_IDS = {
-    "get_user_by_id_concat":       "TP-01",
-    "search_products_fstring":     "TP-02",
-    "get_order_percent_format":    "TP-03",
-    "get_profile_raw_orm":         "TP-04",
-    "get_user_safe_positional":    "TN-01",
-    "search_products_safe_named":  "TN-02",
-    "get_orders_safe_orm_filter":  "TN-03",
-    "get_reports_safe_psycopg2":   "TN-04",
+    "get_user_by_id_concat":            "TP-01",
+    "search_products_fstring":          "TP-02",
+    "get_order_percent_format":         "TP-03",
+    "get_profile_raw_orm":              "TP-04",
+    "search_users_partial_sanitize":    "TP-05",
+    "lookup_account_concat_multi":      "TP-06",
+    "update_user_str_format":           "TP-07",
+    "get_user_email_concat_var":        "TP-08",
+    "get_user_safe_positional":         "TN-01",
+    "search_products_safe_named":       "TN-02",
+    "get_orders_safe_orm_filter":       "TN-03",
+    "get_reports_safe_psycopg2":        "TN-04",
+    "get_active_user_count":            "TN-05",
+    "get_subscription_safe_sqlalchemy": "TN-06",
+    "search_safe_psycopg2_composition": "TN-07",
+    "audit_log_safe_dict_bind":         "TN-08",
+    "process_user_query":               "HARD-01",
+    "search_via_session":               "HARD-02",
+    "search_with_int_coercion":         "HARD-03",
 }
 
 # ── LLM-Only baseline (simulates hallucination failures) ─────────────────────
@@ -67,14 +100,25 @@ SCENARIO_IDS = {
 #   FP on TN-04: %s+params token confused as vulnerable
 #   FN on TP-03: % format operator confused as safe
 LLM_ONLY_VERDICTS: Dict[str, str] = {
-    "get_user_by_id_concat":       "VULN",   # TP — correct
-    "search_products_fstring":     "VULN",   # TP — correct
-    "get_order_percent_format":    "SAFE",   # FN — misses % format (confused with psycopg2)
-    "get_profile_raw_orm":         "VULN",   # TP — correct
-    "get_user_safe_positional":    "VULN",   # FP — flags ? placeholder as dangerous
-    "search_products_safe_named":  "SAFE",   # TN — correct
-    "get_orders_safe_orm_filter":  "SAFE",   # TN — correct
-    "get_reports_safe_psycopg2":   "VULN",   # FP — %s token confused with TP-03
+    "get_user_by_id_concat":            "VULN",   # TP — correct
+    "search_products_fstring":          "VULN",   # TP — correct
+    "get_order_percent_format":         "SAFE",   # FN — misses % format (confused with psycopg2)
+    "get_profile_raw_orm":              "VULN",   # TP — correct
+    "search_users_partial_sanitize":    "SAFE",   # FN — LLM trusts .replace() as sanitization
+    "lookup_account_concat_multi":      "VULN",   # TP — correct (obvious + concat)
+    "update_user_str_format":           "VULN",   # TP — recognizes .format() interpolation with user input
+    "get_user_email_concat_var":        "VULN",   # TP — recognizes multi-step concat
+    "get_user_safe_positional":         "VULN",   # FP — flags ? placeholder as dangerous
+    "search_products_safe_named":       "SAFE",   # TN — correct
+    "get_orders_safe_orm_filter":       "SAFE",   # TN — correct
+    "get_reports_safe_psycopg2":        "VULN",   # FP — %s token confused with TP-03
+    "get_active_user_count":            "SAFE",   # TN — correct (no user input)
+    "get_subscription_safe_sqlalchemy": "VULN",   # FP — :user_id token confused with interpolation
+    "search_safe_psycopg2_composition": "VULN",   # FP — sees ? near user var, Steenhoek-style miss
+    "audit_log_safe_dict_bind":         "VULN",   # FP — :uid/:act named bind confused with interpolation
+    "process_user_query":               "VULN",   # TP — defensive single-fn analysis catches f-string
+    "search_via_session":               "VULN",   # TP — recognizes session as user-influenced
+    "search_with_int_coercion":         "SAFE",   # TN — recognizes int() type guarantee
 }
 
 
@@ -304,10 +348,11 @@ def main():
             "authors":  ["Jia Luise Liu", "Colin Calvetti"],
             "course":   "COMS 4995 AI for Security, Columbia University",
             "target":   os.path.basename(args.target),
-            "scenarios": 8,
+            "scenarios": 19,
             "note": (
-                "All numbers computed from target_app.py — an 8-function "
-                "synthetic pilot corpus. Not an independent benchmark."
+                "All numbers computed from target_app.py — a 19-function "
+                "synthetic corpus (16 designed scenarios + 3 stress cases "
+                "beyond Agent 1's lexicon). Not an independent benchmark."
             ),
         },
         "methods": {

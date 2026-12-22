@@ -288,6 +288,9 @@ class StaticTaintTracerAgent:
                     # Skip HTTP source calls - already caught as direct sources
                     if any(src in call_str for src in HTTP_SOURCES):
                         continue
+                    # Skip HTTP source calls - already caught as direct sources
+                    if any(src in call_str for src in HTTP_SOURCES):
+                        continue
                     # Check if any tainted var is an argument to this helper
                     for var in tainted_vars:
                         if var in call_str and not any(s in call_str for s in SQL_SINKS | ORM_SINKS):

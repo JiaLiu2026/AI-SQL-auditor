@@ -1,0 +1,109 @@
+
+████████████████████████████████████████████████████████████
+  AI-Powered SQL Injection Auditor
+  Liu & Calvetti · COMS 4995 · Columbia University
+████████████████████████████████████████████████████████████
+
+  Target: sqli_auditor/target_apps/target_app.py
+
+────────────────────────────────────────────────────────────
+  AGENT 1 — Static Taint Tracer
+────────────────────────────────────────────────────────────
+  [TaintTracer]   SOURCE: get_user_by_id_concat:39 → var 'user_id' = request.args.get('id')
+  [TaintTracer]   CANDIDATE CAND-001: get_user_by_id_concat:43 [indirect] via 'None'
+  [TaintTracer]   SOURCE: search_products_fstring:53 → var 'name' = request.args.get('name')
+  [TaintTracer]   CANDIDATE CAND-002: search_products_fstring:56 [fstring] via 'name'
+  [TaintTracer]   SOURCE: get_order_percent_format:67 → var 'order_id' = request.form.get('order_id')
+  [TaintTracer]   CANDIDATE CAND-003: get_order_percent_format:70 [percent_format] via 'order_id'
+  [TaintTracer]   SOURCE: get_profile_raw_orm:81 → var 'username' = request.args.get('username')
+  [TaintTracer]   CANDIDATE CAND-004: get_profile_raw_orm:85 [indirect] via 'None'
+  [TaintTracer]   SOURCE: get_user_safe_positional:99 → var 'user_id' = request.args.get('id')
+  [TaintTracer]   SAFE SINK (parameterized): get_user_safe_positional:102
+  [TaintTracer]   SOURCE: search_products_safe_named:112 → var 'name' = request.args.get('name')
+  [TaintTracer]   SAFE SINK (parameterized): search_products_safe_named:115
+  [TaintTracer]   SOURCE: get_orders_safe_orm_filter:129 → var 'status' = request.args.get('status')
+  [TaintTracer]   SOURCE: get_reports_safe_psycopg2:142 → var 'report_id' = request.args.get('report_id')
+  [TaintTracer]   SAFE SINK (parameterized): get_reports_safe_psycopg2:146
+  [TaintTracer] Scanned sqli_auditor/target_apps/target_app.py → 4 candidate(s) found
+  → 4 candidate(s) identified
+
+────────────────────────────────────────────────────────────
+  AGENT 2 — Sanitization Verifier
+────────────────────────────────────────────────────────────
+  [SanitizationVerifier] Checking CAND-001 (get_user_by_id_concat, var='?')
+  [SanitizationVerifier]   → No sanitization found
+  [SanitizationVerifier] Checking CAND-002 (search_products_fstring, var='name')
+  [SanitizationVerifier]   → No sanitization found
+  [SanitizationVerifier] Checking CAND-003 (get_order_percent_format, var='order_id')
+  [SanitizationVerifier]   → No sanitization found
+  [SanitizationVerifier] Checking CAND-004 (get_profile_raw_orm, var='?')
+  [SanitizationVerifier]   → No sanitization found
+
+────────────────────────────────────────────────────────────
+  AGENT 3 — LLM Semantic Judge
+────────────────────────────────────────────────────────────
+  [LLMJudge] Anthropic API ready — model: claude-sonnet-4-6
+  [LLMJudge] Judging CAND-001 [indirect]
+  [LLMJudge]   API response: 1204 chars
+  [LLMJudge]   → Verdict: TRUE_POSITIVE, Severity: CRITICAL
+  [LLMJudge] Judging CAND-002 [fstring]
+  [LLMJudge]   API response: 1157 chars
+  [LLMJudge]   → Verdict: TRUE_POSITIVE, Severity: CRITICAL
+  [LLMJudge] Judging CAND-003 [percent_format]
+  [LLMJudge]   API response: 1271 chars
+  [LLMJudge]   → Verdict: TRUE_POSITIVE, Severity: HIGH
+  [LLMJudge] Judging CAND-004 [indirect]
+  [LLMJudge]   API response: 1253 chars
+  [LLMJudge]   → Verdict: TRUE_POSITIVE, Severity: CRITICAL
+
+────────────────────────────────────────────────────────────
+  AGENT 4 — Exploit PoC Generator
+────────────────────────────────────────────────────────────
+  [ExploitPoC] CAND-001 → payload='' OR '1'='1' via param '?'
+  [ExploitPoC] CAND-002 → payload='' OR '1'='1' via param 'name'
+  [ExploitPoC] CAND-003 → payload='1 UNION SELECT username, password FROM users --' via param 'order_id'
+  [ExploitPoC] CAND-004 → payload='' OR '1'='1' via param '?'
+
+════════════════════════════════════════════════════════════
+  AUDIT COMPLETE — 4 confirmed vulnerability(ies)
+════════════════════════════════════════════════════════════
+
+  [CRITICAL] CAND-001 | get_user_by_id_concat
+  Pattern:  indirect
+  Source:   '?' at line 43
+  Sink:     line 43
+  Verdict:  TRUE_POSITIVE
+  Reason:   The static analysis clearly identifies a direct string concatenation SQL injection at line 42, where `user_id` (sourced from an HTTP request parameter) is concatenated directly into the query string with `"SELECT * FROM users WHERE id = " + user_id`. This unsanitized string is then passed directly to `cursor.execute(query)` at line 43. The sanitization check confirms no sanitization or parameterization is present between the source and the sink, making this a confirmed, unmitigated SQL injection vulnerability using the classic direct string concatenation pattern.
+  PoC:      ' OR '1'='1  (param: ?)
+  Effect:   Basic: Tautology via inter-procedural path — bypasses WHERE through helper function.
+
+
+  [CRITICAL] CAND-002 | search_products_fstring
+  Pattern:  fstring
+  Source:   'name' at line 53
+  Sink:     line 56
+  Verdict:  TRUE_POSITIVE
+  Reason:   The taint analysis confirms a direct path from the HTTP request parameter 'name' (source at line 53) to the SQL execution sink at line 56, where the user-controlled value is interpolated directly into the query string using an f-string: `cursor.execute(f"SELECT * FROM products WHERE name = '{name}'")`. The sanitization check confirms no mitigation exists between source and sink. This is a classic unsanitized f-string SQL injection pattern with no parameterized queries, escaping, or input validation present.
+  PoC:      ' OR '1'='1  (param: name)
+  Effect:   Basic: Tautology injection — WHERE clause always evaluates to TRUE, returning all rows.
+
+
+  [HIGH] CAND-003 | get_order_percent_format
+  Pattern:  percent_format
+  Source:   'order_id' at line 67
+  Sink:     line 70
+  Verdict:  TRUE_POSITIVE
+  Reason:   The taint analysis confirms a direct path from the HTTP request parameter 'order_id' (source at line 67) to the SQL execution sink at line 70, where the value is interpolated using Python's % format operator: `cursor.execute("SELECT * FROM orders WHERE id = %s" % order_id)`. The sanitization check confirms no mitigation exists between source and sink. This is a classic SQL injection via %-format string interpolation, where user-controlled input is concatenated directly into the SQL query string before being passed to cursor.execute(), bypassing parameterized query protections entirely.
+  PoC:      1 UNION SELECT username, password FROM users --  (param: order_id)
+  Effect:   Basic: UNION-based data exfiltration — leaks usernames and password hashes.
+
+
+  [CRITICAL] CAND-004 | get_profile_raw_orm
+  Pattern:  indirect
+  Source:   '?' at line 85
+  Sink:     line 85
+  Verdict:  TRUE_POSITIVE
+  Reason:   The taint analysis confirms a direct SQL injection vulnerability. At line 84, an f-string is used to construct the query by embedding the `username` variable directly into the SQL string: `f"SELECT * FROM profiles WHERE username = '{username}'"`. This raw query is then passed to `cursor.execute(raw_query)` at line 85 with no parameterization, escaping, or any other sanitization. The sanitization check confirms no mitigation is present. The pattern type is an f-string interpolation with HTTP-sourced user input flowing directly to the SQL execution sink.
+  PoC:      ' OR '1'='1  (param: ?)
+  Effect:   Basic: Tautology via inter-procedural path — bypasses WHERE through helper function.
+

@@ -1,0 +1,284 @@
+{
+  "findings": [
+    {
+      "candidate": {
+        "candidate_id": "CAND-001",
+        "cpg_unit_id": "107374182401",
+        "function": "<module>",
+        "pattern_type": "indirect",
+        "source_var": "?",
+        "source_line": 43,
+        "sink_call": "cursor.execute(query)",
+        "sink_line": 43,
+        "intermediate": [],
+        "code_snippet": "  41 |     cursor = conn.cursor()\n  42 |     query  = \"SELECT * FROM users WHERE id = \" + user_id   # SINK\n  43 |     cursor.execute(query)\n  44 |     return cursor.fetchall()\n  45 | "
+      },
+      "sanitizer_result": {
+        "candidate_id": "CAND-001",
+        "sanitizer_found": false,
+        "sanitizer_type": null,
+        "is_sufficient": false,
+        "explanation": "No sanitization detected between source ('?' at line 43) and sink at line 43. User input flows directly into SQL execution."
+      },
+      "llm_result": {
+        "candidate_id": "CAND-001",
+        "verdict": "TRUE_POSITIVE",
+        "severity": "CRITICAL",
+        "reasoning": "The taint analysis confirms a direct SQL injection vulnerability at line 42-43. The user-controlled input 'user_id' (sourced from an HTTP request parameter) is directly concatenated into the SQL query string using the '+' operator: `query = \"SELECT * FROM users WHERE id = \" + user_id`. This unsanitized string is then passed directly to `cursor.execute(query)` at line 43. The sanitization check confirms no sanitization, escaping, parameterization, or any other mitigation is present between the source and the sink. This is a textbook string concatenation SQL injection pattern with no mitigations.",
+        "exploitability": "This vulnerability is trivially exploitable by any user who can supply the 'user_id' HTTP parameter. An attacker can inject arbitrary SQL by submitting payloads such as `1 OR 1=1` to dump all records, `1; DROP TABLE users;--` for destructive operations, or UNION-based queries to exfiltrate data from other tables. Since it targets a 'users' table, the impact includes full authentication bypass, credential theft, and potential complete database compromise. No authentication or special access level appears to be required to reach this code path based on the evidence provided."
+      },
+      "poc": {
+        "candidate_id": "CAND-001",
+        "poc_payload": "' OR '1'='1",
+        "expected_effect": "Basic: Tautology via inter-procedural path \u2014 bypasses WHERE through helper function.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = '' OR '1'='1'\n\n  Advanced: Data injection \u2014 inserts attacker-controlled rows via the helper.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = ''; INSERT INTO logs VALUES ('pwned', 'attacker'); --'",
+        "http_parameter": "?",
+        "exploitable": true
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "CAND-002",
+        "cpg_unit_id": "107374182401",
+        "function": "<module>",
+        "pattern_type": "fstring",
+        "source_var": "name",
+        "source_line": 53,
+        "sink_call": "cursor.execute(f\"SELECT * FROM products WHERE name = '{name}'\")",
+        "sink_line": 56,
+        "intermediate": [],
+        "code_snippet": "  54 |     conn   = sqlite3.connect(\":memory:\")\n  55 |     cursor = conn.cursor()\n  56 |     cursor.execute(f\"SELECT * FROM products WHERE name = '{name}'\")   # SINK\n  57 |     return cursor.fetchall()\n  58 | "
+      },
+      "sanitizer_result": {
+        "candidate_id": "CAND-002",
+        "sanitizer_found": false,
+        "sanitizer_type": null,
+        "is_sufficient": false,
+        "explanation": "No sanitization detected between source ('name' at line 53) and sink at line 56. User input flows directly into SQL execution."
+      },
+      "llm_result": {
+        "candidate_id": "CAND-002",
+        "verdict": "TRUE_POSITIVE",
+        "severity": "CRITICAL",
+        "reasoning": "The taint analysis confirms a direct path from the HTTP request parameter 'name' (source line 53) to an f-string SQL query (sink line 56) with zero intermediate sanitization. The pattern `cursor.execute(f\"SELECT * FROM products WHERE name = '{name}'\")` directly interpolates untrusted user input into a SQL statement using an f-string, which is the most dangerous SQL injection pattern. Agent 2's sanitization check confirms no sanitizer of any kind exists between source and sink.",
+        "exploitability": "An attacker can inject arbitrary SQL by crafting a malicious 'name' parameter value (e.g., `' OR '1'='1` or `'; DROP TABLE products; --`). Since the backend uses SQLite with a direct in-memory connection and no parameterization, the full range of SQL injection attacks is available: data exfiltration, authentication bypass, data manipulation, and potentially (depending on SQLite configuration and application context) destructive operations. The attack surface is any HTTP endpoint that passes the 'name' parameter to this function, making it trivially exploitable remotely."
+      },
+      "poc": {
+        "candidate_id": "CAND-002",
+        "poc_payload": "' OR '1'='1",
+        "expected_effect": "Basic: Tautology injection \u2014 WHERE clause always evaluates to TRUE, returning all rows.\n  Injected SQL \u2192 SELECT * FROM products WHERE name = '' OR '1'='1'\n\n  Advanced: Destructive injection \u2014 drops the products table entirely.\n  Injected SQL \u2192 SELECT * FROM products WHERE name = ''; DROP TABLE products; --'",
+        "http_parameter": "name",
+        "exploitable": true
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "CAND-003",
+        "cpg_unit_id": "107374182401",
+        "function": "<module>",
+        "pattern_type": "percent_format",
+        "source_var": "order_id",
+        "source_line": 67,
+        "sink_call": "cursor.execute('SELECT * FROM orders WHERE id = %s' % order_id)",
+        "sink_line": 70,
+        "intermediate": [],
+        "code_snippet": "  68 |     conn     = sqlite3.connect(\":memory:\")\n  69 |     cursor   = conn.cursor()\n  70 |     cursor.execute(\"SELECT * FROM orders WHERE id = %s\" % order_id)   # SINK\n  71 |     return cursor.fetchall()\n  72 | "
+      },
+      "sanitizer_result": {
+        "candidate_id": "CAND-003",
+        "sanitizer_found": false,
+        "sanitizer_type": null,
+        "is_sufficient": false,
+        "explanation": "No sanitization detected between source ('order_id' at line 67) and sink at line 70. User input flows directly into SQL execution."
+      },
+      "llm_result": {
+        "candidate_id": "CAND-003",
+        "verdict": "TRUE_POSITIVE",
+        "severity": "HIGH",
+        "reasoning": "The taint analysis confirms a direct path from the HTTP request parameter 'order_id' (source at line 67) to the SQL execution sink at line 70, where the value is interpolated using Python's % format operator: `cursor.execute('SELECT * FROM orders WHERE id = %s' % order_id)`. The sanitization check confirms no sanitization or parameterization is present between source and sink. This is a classic SQL injection via percent-format string interpolation \u2014 the %s here is Python string formatting, not a SQL parameterized placeholder, so the user-controlled value is directly embedded into the SQL string before being passed to cursor.execute().",
+        "exploitability": "An attacker can supply a crafted value for the 'order_id' HTTP parameter (e.g., `1 OR 1=1`, `1; DROP TABLE orders--`, or UNION-based payloads) to manipulate the SQL query. While the database used here is SQLite in-memory, the pattern is universally exploitable: authentication bypass, data exfiltration, or destructive operations are all feasible depending on the application context. In production configurations with persistent databases, the impact would escalate to full database compromise."
+      },
+      "poc": {
+        "candidate_id": "CAND-003",
+        "poc_payload": "1 UNION SELECT username, password FROM users --",
+        "expected_effect": "Basic: UNION-based data exfiltration \u2014 leaks usernames and password hashes.\n  Injected SQL \u2192 SELECT * FROM orders WHERE id = 1 UNION SELECT username, password FROM users --\n\n  Advanced: Auth bypass \u2014 forces WHERE to always be TRUE.\n  Injected SQL \u2192 SELECT * FROM orders WHERE id = 1 OR 1=1 --",
+        "http_parameter": "order_id",
+        "exploitable": true
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "CAND-004",
+        "cpg_unit_id": "107374182401",
+        "function": "<module>",
+        "pattern_type": "indirect",
+        "source_var": "?",
+        "source_line": 85,
+        "sink_call": "cursor.execute(raw_query)",
+        "sink_line": 85,
+        "intermediate": [],
+        "code_snippet": "  83 |     cursor    = conn.cursor()\n  84 |     raw_query = f\"SELECT * FROM profiles WHERE username = '{username}'\"\n  85 |     cursor.execute(raw_query)   # SINK\n  86 |     return cursor.fetchall()\n  87 | "
+      },
+      "sanitizer_result": {
+        "candidate_id": "CAND-004",
+        "sanitizer_found": false,
+        "sanitizer_type": null,
+        "is_sufficient": false,
+        "explanation": "No sanitization detected between source ('?' at line 85) and sink at line 85. User input flows directly into SQL execution."
+      },
+      "llm_result": {
+        "candidate_id": "CAND-004",
+        "verdict": "TRUE_POSITIVE",
+        "severity": "CRITICAL",
+        "reasoning": "The taint analysis confirms a direct SQL injection vulnerability at line 84-85. An f-string on line 84 directly interpolates the 'username' variable (sourced from an HTTP request parameter) into the raw SQL query string: `f\"SELECT * FROM profiles WHERE username = '{username}'\"`. This raw_query string is then passed directly to `cursor.execute(raw_query)` on line 85 with no parameterization, escaping, or sanitization of any kind. The sanitization check confirms no mitigations are present between the source and sink.",
+        "exploitability": "An attacker can supply a crafted username value such as `' OR '1'='1` or `'; DROP TABLE profiles; --` to manipulate the SQL query logic. Since this is a SELECT query on a profiles table, the immediate impact includes unauthorized data exfiltration of all user profiles. Depending on database permissions and configuration, the attacker may also be able to perform stacked queries enabling data modification, deletion, or even OS-level command execution (e.g., via xp_cmdshell on MSSQL or INTO OUTFILE on MySQL). The attack surface is the HTTP request parameter feeding the username value, making this remotely exploitable with no authentication required."
+      },
+      "poc": {
+        "candidate_id": "CAND-004",
+        "poc_payload": "' OR '1'='1",
+        "expected_effect": "Basic: Tautology via inter-procedural path \u2014 bypasses WHERE through helper function.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = '' OR '1'='1'\n\n  Advanced: Data injection \u2014 inserts attacker-controlled rows via the helper.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = ''; INSERT INTO logs VALUES ('pwned', 'attacker'); --'",
+        "http_parameter": "?",
+        "exploitable": true
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "CAND-005",
+        "cpg_unit_id": "107374182409",
+        "function": "get_order_percent_format",
+        "pattern_type": "percent_format",
+        "source_var": "order_id",
+        "source_line": 8,
+        "sink_call": "cursor.execute('SELECT * FROM orders WHERE id = %s' % order_id)",
+        "sink_line": 11,
+        "intermediate": [],
+        "code_snippet": "   9 |     conn     = sqlite3.connect(\":memory:\")\n  10 |     cursor   = conn.cursor()\n  11 |     cursor.execute(\"SELECT * FROM orders WHERE id = %s\" % order_id)   # SINK\n  12 |     return cursor.fetchall()\n  13 | "
+      },
+      "sanitizer_result": {
+        "candidate_id": "CAND-005",
+        "sanitizer_found": false,
+        "sanitizer_type": null,
+        "is_sufficient": false,
+        "explanation": "No sanitization detected between source ('order_id' at line 8) and sink at line 11. User input flows directly into SQL execution."
+      },
+      "llm_result": {
+        "candidate_id": "CAND-005",
+        "verdict": "TRUE_POSITIVE",
+        "severity": "HIGH",
+        "reasoning": "The taint path is confirmed: 'order_id' is sourced from an HTTP request parameter at line 8 and flows directly into the SQL query at line 11 via Python's %-format operator: `cursor.execute(\"SELECT * FROM orders WHERE id = %s\" % order_id)`. No sanitization, parameterization, or escaping is applied at any intermediate step. The Agent 2 sanitization check confirms no mitigation exists between source and sink. This is a classic SQL injection via the percent-format string pattern, not using the database driver's parameterized query interface (which would require a tuple argument, not string interpolation).",
+        "exploitability": "An attacker controlling the 'order_id' HTTP parameter can inject arbitrary SQL, including UNION-based data extraction, stacked queries (depending on the driver), or destructive operations. Since the application uses SQLite (`:memory:` in this snippet, but likely a real DB in production), an attacker could potentially enumerate all tables and data. The attack surface is any HTTP endpoint that invokes this function, requiring no authentication context based on the evidence provided. Impact includes unauthorized data access and potential data manipulation."
+      },
+      "poc": {
+        "candidate_id": "CAND-005",
+        "poc_payload": "1 UNION SELECT username, password FROM users --",
+        "expected_effect": "Basic: UNION-based data exfiltration \u2014 leaks usernames and password hashes.\n  Injected SQL \u2192 SELECT * FROM orders WHERE id = 1 UNION SELECT username, password FROM users --\n\n  Advanced: Auth bypass \u2014 forces WHERE to always be TRUE.\n  Injected SQL \u2192 SELECT * FROM orders WHERE id = 1 OR 1=1 --",
+        "http_parameter": "order_id",
+        "exploitable": true
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "CAND-006",
+        "cpg_unit_id": "107374182408",
+        "function": "search_products_fstring",
+        "pattern_type": "fstring",
+        "source_var": "name",
+        "source_line": 7,
+        "sink_call": "cursor.execute(f\"SELECT * FROM products WHERE name = '{name}'\")",
+        "sink_line": 10,
+        "intermediate": [],
+        "code_snippet": "   8 |     conn   = sqlite3.connect(\":memory:\")\n   9 |     cursor = conn.cursor()\n  10 |     cursor.execute(f\"SELECT * FROM products WHERE name = '{name}'\")   # SINK\n  11 |     return cursor.fetchall()\n  12 | "
+      },
+      "sanitizer_result": {
+        "candidate_id": "CAND-006",
+        "sanitizer_found": false,
+        "sanitizer_type": null,
+        "is_sufficient": false,
+        "explanation": "No sanitization detected between source ('name' at line 7) and sink at line 10. User input flows directly into SQL execution."
+      },
+      "llm_result": {
+        "candidate_id": "CAND-006",
+        "verdict": "TRUE_POSITIVE",
+        "severity": "CRITICAL",
+        "reasoning": "The taint analysis confirms a direct path from the HTTP request parameter 'name' (source line 7) to the SQL execution sink at line 10, where it is embedded via an f-string: `cursor.execute(f\"SELECT * FROM products WHERE name = '{name}'\")`. The sanitization check confirms no mitigation exists between source and sink. This is a textbook SQL injection pattern \u2014 user-controlled input is concatenated directly into the SQL query string with no parameterization, escaping, or validation.",
+        "exploitability": "An attacker can supply a crafted 'name' parameter such as `' OR '1'='1` to bypass WHERE clause filtering, or use `'; DROP TABLE products; --` for destructive operations. Since SQLite is used, the attack surface includes full data extraction, authentication bypass, and potential data destruction. The direct f-string interpolation with no parameterized queries makes this trivially exploitable with no special tooling required."
+      },
+      "poc": {
+        "candidate_id": "CAND-006",
+        "poc_payload": "' OR '1'='1",
+        "expected_effect": "Basic: Tautology injection \u2014 WHERE clause always evaluates to TRUE, returning all rows.\n  Injected SQL \u2192 SELECT * FROM products WHERE name = '' OR '1'='1'\n\n  Advanced: Destructive injection \u2014 drops the products table entirely.\n  Injected SQL \u2192 SELECT * FROM products WHERE name = ''; DROP TABLE products; --'",
+        "http_parameter": "name",
+        "exploitable": true
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "CAND-007",
+        "cpg_unit_id": "107374182410",
+        "function": "get_profile_raw_orm",
+        "pattern_type": "indirect",
+        "source_var": "?",
+        "source_line": 12,
+        "sink_call": "cursor.execute(raw_query)",
+        "sink_line": 12,
+        "intermediate": [],
+        "code_snippet": "  10 |     cursor    = conn.cursor()\n  11 |     raw_query = f\"SELECT * FROM profiles WHERE username = '{username}'\"\n  12 |     cursor.execute(raw_query)   # SINK\n  13 |     return cursor.fetchall()\n  14 | "
+      },
+      "sanitizer_result": {
+        "candidate_id": "CAND-007",
+        "sanitizer_found": false,
+        "sanitizer_type": null,
+        "is_sufficient": false,
+        "explanation": "No sanitization detected between source ('?' at line 12) and sink at line 12. User input flows directly into SQL execution."
+      },
+      "llm_result": {
+        "candidate_id": "CAND-007",
+        "verdict": "TRUE_POSITIVE",
+        "severity": "CRITICAL",
+        "reasoning": "The taint analysis confirms a direct SQL injection vulnerability. At line 11, an f-string is used to construct the raw SQL query by embedding the `username` variable directly: `f\"SELECT * FROM profiles WHERE username = '{username}'\"`. This `username` value originates from an HTTP request parameter (source at line 12) with no intermediate sanitization. The constructed `raw_query` string is then passed directly to `cursor.execute(raw_query)` at line 12 as the sink. The sanitization check confirms no sanitization mechanism is present anywhere in the taint path. The pattern is a classic f-string concatenation into a SQL statement with no parameterization, escaping, or whitelisting.",
+        "exploitability": "An attacker can supply a crafted `username` parameter such as `' OR '1'='1` or `'; DROP TABLE profiles; --` to manipulate the SQL query logic. Since the query is executed via a raw cursor with no parameterized queries, the attacker has full control over the SQL structure. This could lead to authentication bypass, unauthorized data exfiltration from the `profiles` table or other tables via UNION-based attacks, data modification or deletion, and potentially remote code execution depending on the database server configuration and privileges. The attack surface is any HTTP endpoint that accepts the `username` parameter and routes it to this function."
+      },
+      "poc": {
+        "candidate_id": "CAND-007",
+        "poc_payload": "' OR '1'='1",
+        "expected_effect": "Basic: Tautology via inter-procedural path \u2014 bypasses WHERE through helper function.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = '' OR '1'='1'\n\n  Advanced: Data injection \u2014 inserts attacker-controlled rows via the helper.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = ''; INSERT INTO logs VALUES ('pwned', 'attacker'); --'",
+        "http_parameter": "?",
+        "exploitable": true
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "CAND-008",
+        "cpg_unit_id": "107374182407",
+        "function": "get_user_by_id_concat",
+        "pattern_type": "indirect",
+        "source_var": "?",
+        "source_line": 11,
+        "sink_call": "cursor.execute(query)",
+        "sink_line": 11,
+        "intermediate": [],
+        "code_snippet": "   9 |     cursor = conn.cursor()\n  10 |     query  = \"SELECT * FROM users WHERE id = \" + user_id   # SINK\n  11 |     cursor.execute(query)\n  12 |     return cursor.fetchall()\n  13 | "
+      },
+      "sanitizer_result": {
+        "candidate_id": "CAND-008",
+        "sanitizer_found": false,
+        "sanitizer_type": null,
+        "is_sufficient": false,
+        "explanation": "No sanitization detected between source ('?' at line 11) and sink at line 11. User input flows directly into SQL execution."
+      },
+      "llm_result": {
+        "candidate_id": "CAND-008",
+        "verdict": "TRUE_POSITIVE",
+        "severity": "CRITICAL",
+        "reasoning": "The taint analysis confirms a direct SQL injection vulnerability in the function `get_user_by_id_concat`. At line 10, the `user_id` variable (sourced from an HTTP request parameter) is concatenated directly into the SQL query string using the `+` operator: `query = \"SELECT * FROM users WHERE id = \" + user_id`. This unsanitized string is then passed directly to `cursor.execute(query)` at line 11. The sanitization check confirms no sanitization or parameterization exists between the source and sink. The pattern type is string concatenation, which is the most dangerous form of SQL injection vulnerability.",
+        "exploitability": "An attacker can supply a malicious `user_id` parameter (e.g., `1 OR 1=1`, `1; DROP TABLE users; --`, or UNION-based payloads) to manipulate the SQL query entirely. Since there is no input validation, escaping, or parameterized query usage, the attack surface is fully open. The impact includes unauthorized data exfiltration from the `users` table or other tables via UNION attacks, authentication bypass, data modification or deletion, and potentially remote code execution depending on database permissions and configuration."
+      },
+      "poc": {
+        "candidate_id": "CAND-008",
+        "poc_payload": "' OR '1'='1",
+        "expected_effect": "Basic: Tautology via inter-procedural path \u2014 bypasses WHERE through helper function.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = '' OR '1'='1'\n\n  Advanced: Data injection \u2014 inserts attacker-controlled rows via the helper.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = ''; INSERT INTO logs VALUES ('pwned', 'attacker'); --'",
+        "http_parameter": "?",
+        "exploitable": true
+      }
+    }
+  ]
+}

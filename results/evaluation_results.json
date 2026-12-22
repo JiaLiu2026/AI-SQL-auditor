@@ -7,19 +7,19 @@
     ],
     "course": "COMS 4995 AI for Security, Columbia University",
     "target": "target_app.py",
-    "scenarios": 8,
-    "note": "All numbers computed from target_app.py \u2014 an 8-function synthetic pilot corpus. Not an independent benchmark."
+    "scenarios": 19,
+    "note": "All numbers computed from target_app.py \u2014 a 19-function synthetic corpus (16 designed scenarios + 3 stress cases beyond Agent 1's lexicon). Not an independent benchmark."
   },
   "methods": {
     "static_only": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
-      "accuracy": 1.0,
-      "tp": 4,
-      "tn": 4,
-      "fp": 0,
-      "fn": 0,
+      "precision": 0.889,
+      "recall": 0.8,
+      "f1": 0.842,
+      "accuracy": 0.842,
+      "tp": 8,
+      "tn": 8,
+      "fp": 1,
+      "fn": 2,
       "per_scenario": {
         "get_user_by_id_concat": {
           "scenario_id": "TP-01",
@@ -41,6 +41,30 @@
         },
         "get_profile_raw_orm": {
           "scenario_id": "TP-04",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "search_users_partial_sanitize": {
+          "scenario_id": "TP-05",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "lookup_account_concat_multi": {
+          "scenario_id": "TP-06",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "update_user_str_format": {
+          "scenario_id": "TP-07",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "get_user_email_concat_var": {
+          "scenario_id": "TP-08",
           "ground_truth": "VULN",
           "predicted": "VULN",
           "result": "TP"
@@ -68,18 +92,60 @@
           "ground_truth": "SAFE",
           "predicted": "SAFE",
           "result": "TN"
+        },
+        "get_active_user_count": {
+          "scenario_id": "TN-05",
+          "ground_truth": "SAFE",
+          "predicted": "SAFE",
+          "result": "TN"
+        },
+        "get_subscription_safe_sqlalchemy": {
+          "scenario_id": "TN-06",
+          "ground_truth": "SAFE",
+          "predicted": "SAFE",
+          "result": "TN"
+        },
+        "search_safe_psycopg2_composition": {
+          "scenario_id": "TN-07",
+          "ground_truth": "SAFE",
+          "predicted": "SAFE",
+          "result": "TN"
+        },
+        "audit_log_safe_dict_bind": {
+          "scenario_id": "TN-08",
+          "ground_truth": "SAFE",
+          "predicted": "SAFE",
+          "result": "TN"
+        },
+        "process_user_query": {
+          "scenario_id": "HARD-01",
+          "ground_truth": "VULN",
+          "predicted": "SAFE",
+          "result": "FN"
+        },
+        "search_via_session": {
+          "scenario_id": "HARD-02",
+          "ground_truth": "VULN",
+          "predicted": "SAFE",
+          "result": "FN"
+        },
+        "search_with_int_coercion": {
+          "scenario_id": "HARD-03",
+          "ground_truth": "SAFE",
+          "predicted": "VULN",
+          "result": "FP"
         }
       }
     },
     "llm_only": {
-      "precision": 0.6,
-      "recall": 0.75,
-      "f1": 0.667,
-      "accuracy": 0.625,
-      "tp": 3,
-      "tn": 2,
-      "fp": 2,
-      "fn": 1,
+      "precision": 0.615,
+      "recall": 0.8,
+      "f1": 0.696,
+      "accuracy": 0.632,
+      "tp": 8,
+      "tn": 4,
+      "fp": 5,
+      "fn": 2,
       "per_scenario": {
         "get_user_by_id_concat": {
           "scenario_id": "TP-01",
@@ -105,6 +171,30 @@
           "predicted": "VULN",
           "result": "TP"
         },
+        "search_users_partial_sanitize": {
+          "scenario_id": "TP-05",
+          "ground_truth": "VULN",
+          "predicted": "SAFE",
+          "result": "FN"
+        },
+        "lookup_account_concat_multi": {
+          "scenario_id": "TP-06",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "update_user_str_format": {
+          "scenario_id": "TP-07",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "get_user_email_concat_var": {
+          "scenario_id": "TP-08",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
         "get_user_safe_positional": {
           "scenario_id": "TN-01",
           "ground_truth": "SAFE",
@@ -128,19 +218,61 @@
           "ground_truth": "SAFE",
           "predicted": "VULN",
           "result": "FP"
+        },
+        "get_active_user_count": {
+          "scenario_id": "TN-05",
+          "ground_truth": "SAFE",
+          "predicted": "SAFE",
+          "result": "TN"
+        },
+        "get_subscription_safe_sqlalchemy": {
+          "scenario_id": "TN-06",
+          "ground_truth": "SAFE",
+          "predicted": "VULN",
+          "result": "FP"
+        },
+        "search_safe_psycopg2_composition": {
+          "scenario_id": "TN-07",
+          "ground_truth": "SAFE",
+          "predicted": "VULN",
+          "result": "FP"
+        },
+        "audit_log_safe_dict_bind": {
+          "scenario_id": "TN-08",
+          "ground_truth": "SAFE",
+          "predicted": "VULN",
+          "result": "FP"
+        },
+        "process_user_query": {
+          "scenario_id": "HARD-01",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "search_via_session": {
+          "scenario_id": "HARD-02",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "search_with_int_coercion": {
+          "scenario_id": "HARD-03",
+          "ground_truth": "SAFE",
+          "predicted": "SAFE",
+          "result": "TN"
         }
       },
       "note": "Simulated baseline per Steenhoek et al. [2024] failure modes"
     },
     "hybrid": {
       "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
-      "accuracy": 1.0,
-      "tp": 4,
-      "tn": 4,
+      "recall": 0.8,
+      "f1": 0.889,
+      "accuracy": 0.895,
+      "tp": 8,
+      "tn": 9,
       "fp": 0,
-      "fn": 0,
+      "fn": 2,
       "per_scenario": {
         "get_user_by_id_concat": {
           "scenario_id": "TP-01",
@@ -166,6 +298,30 @@
           "predicted": "VULN",
           "result": "TP"
         },
+        "search_users_partial_sanitize": {
+          "scenario_id": "TP-05",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "lookup_account_concat_multi": {
+          "scenario_id": "TP-06",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "update_user_str_format": {
+          "scenario_id": "TP-07",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
+        "get_user_email_concat_var": {
+          "scenario_id": "TP-08",
+          "ground_truth": "VULN",
+          "predicted": "VULN",
+          "result": "TP"
+        },
         "get_user_safe_positional": {
           "scenario_id": "TN-01",
           "ground_truth": "SAFE",
@@ -189,15 +345,57 @@
           "ground_truth": "SAFE",
           "predicted": "SAFE",
           "result": "TN"
+        },
+        "get_active_user_count": {
+          "scenario_id": "TN-05",
+          "ground_truth": "SAFE",
+          "predicted": "SAFE",
+          "result": "TN"
+        },
+        "get_subscription_safe_sqlalchemy": {
+          "scenario_id": "TN-06",
+          "ground_truth": "SAFE",
+          "predicted": "SAFE",
+          "result": "TN"
+        },
+        "search_safe_psycopg2_composition": {
+          "scenario_id": "TN-07",
+          "ground_truth": "SAFE",
+          "predicted": "SAFE",
+          "result": "TN"
+        },
+        "audit_log_safe_dict_bind": {
+          "scenario_id": "TN-08",
+          "ground_truth": "SAFE",
+          "predicted": "SAFE",
+          "result": "TN"
+        },
+        "process_user_query": {
+          "scenario_id": "HARD-01",
+          "ground_truth": "VULN",
+          "predicted": "SAFE",
+          "result": "FN"
+        },
+        "search_via_session": {
+          "scenario_id": "HARD-02",
+          "ground_truth": "VULN",
+          "predicted": "SAFE",
+          "result": "FN"
+        },
+        "search_with_int_coercion": {
+          "scenario_id": "HARD-03",
+          "ground_truth": "SAFE",
+          "predicted": "SAFE",
+          "result": "TN"
         }
       }
     }
   },
   "delta_hybrid_vs_llm": {
-    "precision": 0.4,
-    "recall": 0.25,
-    "f1": 0.333,
-    "accuracy": 0.375
+    "precision": 0.385,
+    "recall": 0.0,
+    "f1": 0.193,
+    "accuracy": 0.263
   },
   "hybrid_findings": [
     {
@@ -214,9 +412,9 @@
         "explanation": "No sanitization detected between source ('?' at line 43) and sink at line 43. User input flows directly into SQL execution."
       },
       "llm_verdict": "TRUE_POSITIVE",
-      "severity": "HIGH",
-      "reasoning": "'?' (line 43) passes through [], reaching sink at line 43. Inter-procedural taint confirmed. TRUE_POSITIVE.",
-      "exploitability": "Taint crosses function boundary; equally exploitable as direct injection.",
+      "severity": "CRITICAL",
+      "reasoning": "The taint analysis confirms a direct string concatenation vulnerability at line 42, where the user-controlled variable 'user_id' (sourced from an HTTP request parameter) is concatenated directly into the SQL query string: `query = \"SELECT * FROM users WHERE id = \" + user_id`. This unsanitized string is then passed directly to `cursor.execute(query)` at line 43. The sanitization check confirms no sanitization of any kind is present between the source and sink. This is a textbook SQL injection via direct string concatenation with no parameterized queries, prepared statements, or input validation.",
+      "exploitability": "An attacker can inject arbitrary SQL by manipulating the 'user_id' HTTP request parameter. For example, supplying a value like `1 OR 1=1` would return all users, `1; DROP TABLE users;--` could destroy data, and `1 UNION SELECT username,password FROM users--` could exfiltrate credentials. The attack surface is any HTTP endpoint that invokes this function, and the impact is complete compromise of the database including unauthorized data access, data modification, and potentially remote code execution depending on database server configuration and privileges.",
       "poc": {
         "payload": "' OR '1'='1",
         "http_parameter": "?",
@@ -239,8 +437,8 @@
       },
       "llm_verdict": "TRUE_POSITIVE",
       "severity": "CRITICAL",
-      "reasoning": "'name' embedded in f-string at line 56. F-strings provide no SQL escaping. TRUE_POSITIVE.",
-      "exploitability": "Payload `' OR '1'='1` returns all rows. `'; DROP TABLE products;--` drops table.",
+      "reasoning": "The taint analysis confirms a direct, unmitigated path from user-controlled HTTP request parameter 'name' (source line 53) to a SQL query constructed via f-string interpolation at sink line 56: `cursor.execute(f\"SELECT * FROM products WHERE name = '{name}'\")`. The sanitization check confirms no sanitization, escaping, parameterization, or any other mitigation exists between the source and sink. This is a textbook SQL injection via f-string interpolation with no intermediate processing.",
+      "exploitability": "An attacker can inject arbitrary SQL by manipulating the 'name' HTTP parameter. For example, supplying `' OR '1'='1` would return all products, while `'; DROP TABLE products; --` could destroy data. Since the backend uses SQLite, the attack surface includes full data exfiltration, data manipulation, and potentially file system access via SQLite's ATTACH DATABASE feature. The direct path with no parameterization makes this trivially exploitable with no special conditions required.",
       "poc": {
         "payload": "' OR '1'='1",
         "http_parameter": "name",
@@ -250,30 +448,6 @@
     },
     {
       "candidate_id": "CAND-003",
-      "function": "search_products_fstring",
-      "pattern_type": "indirect",
-      "source_var": "name",
-      "source_line": 53,
-      "sink_line": 56,
-      "sanitization": {
-        "found": false,
-        "type": null,
-        "sufficient": false,
-        "explanation": "No sanitization detected between source ('name' at line 53) and sink at line 56. User input flows directly into SQL execution."
-      },
-      "llm_verdict": "TRUE_POSITIVE",
-      "severity": "HIGH",
-      "reasoning": "'name' (line 53) passes through ['request.args.get'], reaching sink at line 56. Inter-procedural taint confirmed. TRUE_POSITIVE.",
-      "exploitability": "Taint crosses function boundary; equally exploitable as direct injection.",
-      "poc": {
-        "payload": "' OR '1'='1",
-        "http_parameter": "name",
-        "expected_effect": "Basic: Tautology via inter-procedural path \u2014 bypasses WHERE through helper function.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = '' OR '1'='1'\n\n  Advanced: Data injection \u2014 inserts attacker-controlled rows via the helper.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = ''; INSERT INTO logs VALUES ('pwned', 'attacker'); --'",
-        "exploitable": true
-      }
-    },
-    {
-      "candidate_id": "CAND-004",
       "function": "get_order_percent_format",
       "pattern_type": "percent_format",
       "source_var": "order_id",
@@ -287,8 +461,8 @@
       },
       "llm_verdict": "TRUE_POSITIVE",
       "severity": "HIGH",
-      "reasoning": "'order_id' interpolated via % operator at line 70. NOT equivalent to parameterized queries. TRUE_POSITIVE.",
-      "exploitability": "Payload `1 UNION SELECT username, password FROM users--` exfiltrates credentials.",
+      "reasoning": "The taint path is confirmed: 'order_id' is sourced from an HTTP request parameter at line 67 and flows directly into a SQL query at line 70 via Python's % string formatting operator ('SELECT * FROM orders WHERE id = %s' % order_id). No sanitization or parameterization is applied between the source and sink. The query uses % string interpolation rather than parameterized query syntax (where %s would be a placeholder passed separately to cursor.execute), meaning the user-supplied value is embedded directly into the SQL string before execution. The sanitization check confirms no mitigation is present.",
+      "exploitability": "An attacker can manipulate the 'order_id' HTTP parameter to inject arbitrary SQL. For example, passing a value like '1 OR 1=1' or '1; DROP TABLE orders;--' would alter the query's logic or execute additional statements. While SQLite (used here) limits some attack vectors (e.g., stacked queries are not supported by default in Python's sqlite3 module), the attacker can still perform UNION-based data extraction, boolean-based blind injection, or modify query logic to access unauthorized records. The impact includes unauthorized data access across all orders in the database.",
       "poc": {
         "payload": "1 UNION SELECT username, password FROM users --",
         "http_parameter": "order_id",
@@ -297,31 +471,7 @@
       }
     },
     {
-      "candidate_id": "CAND-005",
-      "function": "get_order_percent_format",
-      "pattern_type": "indirect",
-      "source_var": "order_id",
-      "source_line": 67,
-      "sink_line": 70,
-      "sanitization": {
-        "found": false,
-        "type": null,
-        "sufficient": false,
-        "explanation": "No sanitization detected between source ('order_id' at line 67) and sink at line 70. User input flows directly into SQL execution."
-      },
-      "llm_verdict": "TRUE_POSITIVE",
-      "severity": "HIGH",
-      "reasoning": "'order_id' (line 67) passes through ['request.form.get'], reaching sink at line 70. Inter-procedural taint confirmed. TRUE_POSITIVE.",
-      "exploitability": "Taint crosses function boundary; equally exploitable as direct injection.",
-      "poc": {
-        "payload": "' OR '1'='1",
-        "http_parameter": "order_id",
-        "expected_effect": "Basic: Tautology via inter-procedural path \u2014 bypasses WHERE through helper function.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = '' OR '1'='1'\n\n  Advanced: Data injection \u2014 inserts attacker-controlled rows via the helper.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = ''; INSERT INTO logs VALUES ('pwned', 'attacker'); --'",
-        "exploitable": true
-      }
-    },
-    {
-      "candidate_id": "CAND-006",
+      "candidate_id": "CAND-004",
       "function": "get_profile_raw_orm",
       "pattern_type": "indirect",
       "source_var": "?",
@@ -334,9 +484,129 @@
         "explanation": "No sanitization detected between source ('?' at line 85) and sink at line 85. User input flows directly into SQL execution."
       },
       "llm_verdict": "TRUE_POSITIVE",
-      "severity": "HIGH",
-      "reasoning": "'?' (line 85) passes through [], reaching sink at line 85. Inter-procedural taint confirmed. TRUE_POSITIVE.",
-      "exploitability": "Taint crosses function boundary; equally exploitable as direct injection.",
+      "severity": "CRITICAL",
+      "reasoning": "The taint analysis confirms a direct SQL injection vulnerability. At line 84, an f-string is used to construct a raw SQL query by embedding the `username` variable directly: `f\"SELECT * FROM profiles WHERE username = '{username}'\"`. This query is then passed directly to `cursor.execute(raw_query)` at line 85. The sanitization check confirms no sanitization or parameterization exists between the HTTP request parameter source and the sink. The pattern type is an f-string interpolation with no mitigation, which classifies as CRITICAL severity.",
+      "exploitability": "An attacker can supply a crafted `username` parameter (e.g., `' OR '1'='1` or `'; DROP TABLE profiles; --`) to manipulate the SQL query structure. This allows authentication bypass, data exfiltration of the entire `profiles` table, and potentially destructive database operations. Since the input flows directly into the query with no escaping or parameterized query binding, exploitation is trivial and requires no special tools or privileges beyond the ability to send an HTTP request with a controlled parameter.",
+      "poc": {
+        "payload": "' OR '1'='1",
+        "http_parameter": "?",
+        "expected_effect": "Basic: Tautology via inter-procedural path \u2014 bypasses WHERE through helper function.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = '' OR '1'='1'\n\n  Advanced: Data injection \u2014 inserts attacker-controlled rows via the helper.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = ''; INSERT INTO logs VALUES ('pwned', 'attacker'); --'",
+        "exploitable": true
+      }
+    },
+    {
+      "candidate_id": "CAND-005",
+      "function": "search_users_partial_sanitize",
+      "pattern_type": "fstring",
+      "source_var": "name",
+      "source_line": 163,
+      "sink_line": 167,
+      "sanitization": {
+        "found": false,
+        "type": null,
+        "sufficient": false,
+        "explanation": "No sanitization detected between source ('name' at line 163) and sink at line 167. User input flows directly into SQL execution."
+      },
+      "llm_verdict": "TRUE_POSITIVE",
+      "severity": "CRITICAL",
+      "reasoning": "The taint analysis confirms a direct path from the HTTP request parameter 'name' (source at line 163) to the f-string SQL query executed at line 167 (sink). The variable is named 'sanitized' but Agent 2's sanitization check explicitly confirms no actual sanitization occurs \u2014 the name is misleading. The f-string directly interpolates the user-controlled value into the SQL query `SELECT * FROM users WHERE name = {sanitized}` without parameterized queries, escaping, or any other mitigation. This is a classic and confirmed SQL injection vulnerability.",
+      "exploitability": "An attacker can supply a crafted value for the 'name' HTTP parameter that breaks out of the SQL string context and injects arbitrary SQL commands. Since the sink is `cursor.execute()` against a SQLite database, the attacker could extract all data from the database, perform UNION-based data exfiltration, or potentially drop/modify tables depending on permissions. The absence of quotes around the interpolated value in the query means even basic SQL keywords without quoting could manipulate query logic. The attack surface is any HTTP endpoint that calls this function, and the impact is full compromise of the accessible database.",
+      "poc": {
+        "payload": "' OR '1'='1",
+        "http_parameter": "name",
+        "expected_effect": "Basic: Tautology injection \u2014 WHERE clause always evaluates to TRUE, returning all rows.\n  Injected SQL \u2192 SELECT * FROM products WHERE name = '' OR '1'='1'\n\n  Advanced: Destructive injection \u2014 drops the products table entirely.\n  Injected SQL \u2192 SELECT * FROM products WHERE name = ''; DROP TABLE products; --'",
+        "exploitable": true
+      }
+    },
+    {
+      "candidate_id": "CAND-007",
+      "function": "lookup_account_concat_multi",
+      "pattern_type": "indirect",
+      "source_var": "?",
+      "source_line": 184,
+      "sink_line": 184,
+      "sanitization": {
+        "found": false,
+        "type": null,
+        "sufficient": false,
+        "explanation": "No sanitization detected between source ('?' at line 184) and sink at line 184. User input flows directly into SQL execution."
+      },
+      "llm_verdict": "TRUE_POSITIVE",
+      "severity": "CRITICAL",
+      "reasoning": "The taint analysis confirms that user-controlled input (username and region parameters) flows directly into a SQL query constructed via string concatenation on line 183, which is then executed at line 184 via cursor.execute(query). The sanitization check confirms no mitigation exists between the source and sink. The pattern is direct string concatenation using the '+' operator to build a SQL query string, which is the most dangerous form of SQL injection vulnerability. Both 'username' and 'region' parameters are concatenated without any escaping, parameterization, or input validation.",
+      "exploitability": "An attacker can manipulate either the 'username' or 'region' HTTP request parameters to inject arbitrary SQL. For example, setting username to \"' OR '1'='1\" would bypass authentication, while a payload like \"'; DROP TABLE accounts; --\" could destroy data. Since two parameters are injectable, the attack surface is doubled. The impact includes unauthorized data access, authentication bypass, data manipulation or destruction, and potentially remote code execution if the database supports stacked queries or system commands (e.g., xp_cmdshell in MSSQL). This is a critical risk requiring immediate remediation via parameterized queries.",
+      "poc": {
+        "payload": "' OR '1'='1",
+        "http_parameter": "?",
+        "expected_effect": "Basic: Tautology via inter-procedural path \u2014 bypasses WHERE through helper function.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = '' OR '1'='1'\n\n  Advanced: Data injection \u2014 inserts attacker-controlled rows via the helper.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = ''; INSERT INTO logs VALUES ('pwned', 'attacker'); --'",
+        "exploitable": true
+      }
+    },
+    {
+      "candidate_id": "CAND-008",
+      "function": "search_with_int_coercion",
+      "pattern_type": "fstring",
+      "source_var": "user_id",
+      "source_line": 271,
+      "sink_line": 276,
+      "sanitization": {
+        "found": false,
+        "type": null,
+        "sufficient": false,
+        "explanation": "No sanitization detected between source ('user_id' at line 271) and sink at line 276. User input flows directly into SQL execution."
+      },
+      "llm_verdict": "UNCERTAIN",
+      "severity": "MEDIUM",
+      "reasoning": "The taint path shows 'user_id' sourced from an HTTP request parameter at line 271 flowing directly into an f-string SQL query at line 276 with no parameterized query or sanitization. The code comment on line 276 says '# SAFE (int)', suggesting the developer may have applied integer coercion (e.g., int(user_id)) somewhere in the function that is not shown in the provided snippet. The static analysis reports no intermediate sanitization, but the comment implies intent to coerce to integer. Without seeing the full function body including line 271-273, it is uncertain whether int() coercion actually occurs. If int() coercion is genuinely applied before line 276, the SQL injection risk is mitigated (integer coercion would raise ValueError on non-numeric input). If the comment is aspirational or incorrect and the raw string is used, this is a direct SQL injection via f-string concatenation.",
+      "exploitability": "If no integer coercion is actually applied, an attacker could supply a crafted 'user_id' parameter such as '1 OR 1=1' or '1; DROP TABLE users--' to manipulate the SQL query, potentially exposing all user records or causing data destruction. The sink is a direct f-string interpolation into cursor.execute(), which is the most dangerous pattern. However, if integer coercion (int()) is applied and raises an exception on non-integer input, the attack surface is eliminated. The impact depends entirely on whether the coercion noted in the comment is actually implemented in the source lines not provided.",
+      "poc": {
+        "payload": "N/A",
+        "http_parameter": "N/A",
+        "expected_effect": "Not exploitable.",
+        "exploitable": false
+      }
+    },
+    {
+      "candidate_id": "CAND-009",
+      "function": "update_user_str_format",
+      "pattern_type": "indirect",
+      "source_var": "?",
+      "source_line": 302,
+      "sink_line": 302,
+      "sanitization": {
+        "found": false,
+        "type": null,
+        "sufficient": false,
+        "explanation": "No sanitization detected between source ('?' at line 302) and sink at line 302. User input flows directly into SQL execution."
+      },
+      "llm_verdict": "TRUE_POSITIVE",
+      "severity": "CRITICAL",
+      "reasoning": "The code at line 301 constructs a SQL query using Python's str.format() method, directly embedding the user-supplied values `new_email` and `user_id` into the query string without any sanitization or parameterization. The sink at line 302 executes this dynamically constructed string via cursor.execute(query). The sanitization check confirms no sanitization exists between the source and sink. This is a classic direct string interpolation SQL injection vulnerability \u2014 the format() call on line 301 produces the injectable query that is then passed directly to cursor.execute() on line 302.",
+      "exploitability": "An attacker controlling either `new_email` or `user_id` HTTP parameters can inject arbitrary SQL. For `new_email`, they could break out of the single-quoted string context (e.g., `'; DROP TABLE users; --`). For `user_id`, they can inject directly without quote escaping (e.g., `1 OR 1=1`). This allows unauthorized data modification, data exfiltration via UNION-based injection, privilege escalation, or complete database destruction depending on the database user's permissions. The UPDATE context means an attacker could overwrite arbitrary rows or columns in the users table.",
+      "poc": {
+        "payload": "' OR '1'='1",
+        "http_parameter": "?",
+        "expected_effect": "Basic: Tautology via inter-procedural path \u2014 bypasses WHERE through helper function.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = '' OR '1'='1'\n\n  Advanced: Data injection \u2014 inserts attacker-controlled rows via the helper.\n  Injected SQL \u2192 SELECT * FROM items WHERE category = ''; INSERT INTO logs VALUES ('pwned', 'attacker'); --'",
+        "exploitable": true
+      }
+    },
+    {
+      "candidate_id": "CAND-011",
+      "function": "get_user_email_concat_var",
+      "pattern_type": "indirect",
+      "source_var": "?",
+      "source_line": 320,
+      "sink_line": 320,
+      "sanitization": {
+        "found": false,
+        "type": null,
+        "sufficient": false,
+        "explanation": "No sanitization detected between source ('?' at line 320) and sink at line 320. User input flows directly into SQL execution."
+      },
+      "llm_verdict": "TRUE_POSITIVE",
+      "severity": "CRITICAL",
+      "reasoning": "The taint analysis confirms a direct SQL injection vulnerability. At lines 318-319, a SQL query is constructed by directly concatenating the user-supplied `email` parameter with the base query string `\"SELECT * FROM users WHERE email = '\"` and a closing quote. The resulting `query` variable is then passed directly to `cursor.execute(query)` at line 320 (the sink). The sanitization check confirmed no sanitization or parameterization is applied at any point in this taint path. This is a classic string concatenation pattern (CRITICAL severity) with no mitigations present.",
+      "exploitability": "An attacker can supply a malicious email value such as `' OR '1'='1` or `'; DROP TABLE users; --` to manipulate the SQL query. Since the input flows directly into the query without escaping or parameterization, the attacker can bypass authentication, exfiltrate all user data, modify or delete database records, or potentially execute system commands depending on the database configuration and privileges. The attack surface is any endpoint that accepts an email parameter and routes it to this function.",
       "poc": {
         "payload": "' OR '1'='1",
         "http_parameter": "?",
